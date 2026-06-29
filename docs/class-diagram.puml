@@ -1,0 +1,32 @@
+@startuml
+interface FileReaderService
+interface TransactionRepository
+
+class JsonFileReaderService
+class FileReaderFactory
+class TransactionProcessorService
+class ValidationService
+class DuplicateDetectionService
+class IdempotencyService
+class RetryService
+class OutOfOrderService
+class InMemoryTransactionRepository
+class Transaction
+class TransactionState
+class Summary
+class ProcessingResult
+
+FileReaderService <|.. JsonFileReaderService
+TransactionRepository <|.. InMemoryTransactionRepository
+FileReaderFactory --> FileReaderService
+TransactionProcessorService --> FileReaderFactory
+TransactionProcessorService --> ValidationService
+TransactionProcessorService --> DuplicateDetectionService
+TransactionProcessorService --> RetryService
+TransactionProcessorService --> OutOfOrderService
+TransactionProcessorService --> TransactionRepository
+TransactionProcessorService --> TransactionState
+TransactionState --> Transaction
+TransactionRepository --> Summary
+TransactionProcessorService --> ProcessingResult
+@enduml

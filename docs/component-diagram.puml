@@ -1,0 +1,15 @@
+@startuml
+package "transaction-processor" {
+  [TransactionScheduler] --> [TransactionProcessorService]
+  [TransactionController] --> [TransactionProcessorService]
+  [TransactionProcessorService] --> [FileReaderFactory]
+  [FileReaderFactory] --> [JsonFileReaderService]
+  [TransactionProcessorService] --> [ValidationService]
+  [TransactionProcessorService] --> [DuplicateDetectionService]
+  [DuplicateDetectionService] --> [IdempotencyService]
+  [TransactionProcessorService] --> [OutOfOrderService]
+  [TransactionProcessorService] --> [RetryService]
+  [TransactionProcessorService] --> [TransactionRepository]
+  [SummaryService] --> [TransactionRepository]
+}
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+start
+:Read transactions;
+:Mark RECEIVED;
+if (Identifiers valid?) then (yes)
+  if (Duplicate?) then (yes)
+    :Mark DUPLICATE;
+  else (no)
+    if (Expected sequence?) then (yes)
+      if (Full validation passes?) then (yes)
+        :PROCESSING;
+        if (Transient failure?) then (yes)
+          :RETRY_PENDING;
+          :Retry up to 3 times;
+        endif
+        if (Execution succeeds?) then (yes)
+          :Mark PROCESSED;
+        else (no)
+          :Mark FAILED;
+        endif
+      else (no)
+        :Mark FAILED;
+      endif
+    else (future)
+      :Mark PENDING;
+    endif
+  endif
+else (no)
+  :Mark FAILED;
+endif
+stop
+@enduml

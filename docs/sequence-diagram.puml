@@ -1,0 +1,29 @@
+@startuml
+actor Scheduler
+participant TransactionProcessorService as TPS
+participant JsonFileReaderService as Reader
+participant ValidationService as Validation
+participant DuplicateDetectionService as Duplicate
+participant OutOfOrderService as Order
+participant RetryService as Retry
+participant InMemoryTransactionRepository as Repo
+
+Scheduler -> TPS : processConfiguredSource()
+TPS -> Reader : readTransactions(false)
+Reader --> TPS : transactions
+loop each transaction
+  TPS -> Repo : save(RECEIVED)
+  TPS -> Validation : validateIdentifiers()
+  TPS -> Duplicate : ensureUnique()
+  TPS -> Order : evaluate()
+  alt future sequence
+    TPS -> Repo : save(PENDING)
+  else ready
+    TPS -> Validation : validateForProcessing()
+    TPS -> Retry : execute()
+    Retry --> TPS : success / max retries reached
+    TPS -> Repo : save(PROCESSED or FAILED)
+  end
+end
+TPS -> Repo : summary()
+@enduml

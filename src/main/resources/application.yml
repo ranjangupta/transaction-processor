@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: transaction-processor
+  jackson:
+    deserialization:
+      READ_UNKNOWN_ENUM_VALUES_AS_NULL: true
+
+server:
+  port: 8087
+
+processor:
+  input:
+    type: JSON
+    file-path: src/main/resources/transactions.json
+    skip-unchanged-file: true
+  scheduler:
+    fixed-delay-ms: 50000
+  retry:
+    max-retries: 3
+    transient-failure-transaction-ids: []
+    permanent-failure-transaction-ids: []
+
+logging:
+  level:
+    com.assignment.processor: INFO
